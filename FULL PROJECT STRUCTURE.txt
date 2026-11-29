@@ -1,0 +1,31 @@
+clap-shopping/
+├── 📄 clap_shopping.sql          ← ONE-FILE DATABASE
+├── 📄 config.php                  ← Database Connection
+├── 📄 index.php                   ← Home / Products Page
+├── 📄 cart.php                    ← Shopping Cart
+├── 📄 checkout.php                ← Checkout & Payment
+├── 📄 order-status.php            ← Order Tracking
+├── 📁 css/
+│   └── 📄 styles.css              ← Main Website Styling
+├── 📁 js/
+│   ├── 📄 cart.js                 ← Cart Logic
+│   ├── 📄 checkout.js             ← Checkout & WhatsApp Notifications
+│   └── 📄 order.js                 ← Order Status Logic
+├── 📁 images/                     ← Put product photos here
+│   ├── product-1.jpg
+│   ├── product-2.jpg
+│   ├── product-3.jpg
+│   ├── product-4.jpg
+│   ├── product-5.jpg
+│   ├── product-6.jpg
+│   ├── product-7.jpg
+│   └── product-8.jpg
+└── 📁 admin/
+    ├── 📄 login.php               ← Admin Login
+    ├── 📄 logout.php              ← Admin Logout
+    ├── 📄 index.php               ← Admin Dashboard
+    ├── 📄 products.php            ← Manage Products
+    ├── 📄 product-edit.php        ← Add/Edit Product
+    ├── 📄 orders.php              ← Manage Orders
+    ├── 📄 order-update.php        ← Update Order Status
+    └── 📄 style.css               ← Admin Panel Styling
