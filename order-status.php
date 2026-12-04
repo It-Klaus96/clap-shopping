@@ -29,7 +29,7 @@
             <!-- Search Form -->
             <div class="search-order">
                 <input type="text" id="orderIdInput" placeholder="Entrez votre n° de commande...">
-                <button type="button" class="btn btn-primary" onclick="searchOrder()">
+                <button type="button" id="searchBtn" class="btn btn-primary">
                     <i class="fas fa-search"></i> Rechercher
                 </button>
             </div>

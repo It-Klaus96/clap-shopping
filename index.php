@@ -19,7 +19,7 @@
                         <i class="fas fa-shopping-cart"></i> Panier
                         <span id="cart-count">0</span>
                     </a></li>
-                    <li><a href="order-status.php" class="active">Suivre commande</a></li>
+                    <li><a href="order-status.php">Suivre commande</a></li>
                 </ul>
             </nav>
         </div>
@@ -53,7 +53,7 @@
                     <div class="product-info">
                         <p class="product-category"><?= htmlspecialchars($product['category']) ?></p>
                         <h3 class="product-name"><?= htmlspecialchars($product['name']) ?></h3>
-                        <p class="product-description"><?= htmlspecialchars($product['description']) ?></p>
+                        <p class="product-description"><?= htmlspecialchars($product['description'] ?? '') ?></p>
                         <p class="product-price"><?= number_format($product['price'], 0, ',', ' ') ?> FCFA</p>
                         <p class="product-stock"><i class="fas fa-check-circle"></i> En stock: <?= $product['stock'] ?> unités</p>
                         
@@ -66,7 +66,11 @@
                             </div>
                         </div>
                         
-                        <button type="button" class="btn btn-primary btn-full add-to-cart-btn" data-id="<?= $product['id'] ?>" data-name="<?= htmlspecialchars($product['name']) ?>" data-price="<?= $product['price'] ?>" data-image="<?= htmlspecialchars($product['image']) ?>">
+                        <button type="button" class="btn btn-primary btn-full add-to-cart-btn" 
+                                data-id="<?= $product['id'] ?>" 
+                                data-name="<?= htmlspecialchars($product['name']) ?>" 
+                                data-price="<?= $product['price'] ?>" 
+                                data-image="<?= htmlspecialchars($product['image'] ?? '') ?>">
                             <i class="fas fa-cart-plus"></i> Ajouter au panier
                         </button>
                     </div>

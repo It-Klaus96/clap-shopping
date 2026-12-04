@@ -77,7 +77,53 @@ const PRODUCT_DATABASE = [
   }
 ];
 
-// Helper function to get a product by ID
+// ==========================================
+// HELPER FUNCTIONS
+// ==========================================
+
+/**
+ * Get a single product by its ID
+ * @param {number} productId - The product ID to search for
+ * @returns {object|undefined} Product object or undefined
+ */
 function getProductById(productId) {
-  return PRODUCT_DATABASE.find(product => product.id === productId);
+  return PRODUCT_DATABASE.find(product => product.id === Number(productId));
+}
+
+/**
+ * Get all products
+ * @returns {array} Array of all products
+ */
+function getAllProducts() {
+  return PRODUCT_DATABASE;
+}
+
+/**
+ * Get products by category
+ * @param {string} category - Category name to filter
+ * @returns {array} Filtered products array
+ */
+function getProductsByCategory(category) {
+  return PRODUCT_DATABASE.filter(product => product.category === category);
+}
+
+/**
+ * Get all unique categories
+ * @returns {array} Array of unique category names
+ */
+function getAllCategories() {
+  return [...new Set(PRODUCT_DATABASE.map(p => p.category))];
+}
+
+/**
+ * Search products by name or description
+ * @param {string} query - Search term
+ * @returns {array} Matching products
+ */
+function searchProducts(query) {
+  const term = query.toLowerCase();
+  return PRODUCT_DATABASE.filter(product =>
+    product.name.toLowerCase().includes(term) ||
+    product.description.toLowerCase().includes(term)
+  );
 }

@@ -3,6 +3,12 @@ require_once '../config.php';
 requireLogin();
 
 $id = $_GET['id'] ?? '';
+
+if (empty($id)) {
+    header("Location: orders.php");
+    exit;
+}
+
 $order = getOrderById($pdo, $id);
 
 if (!$order) {
@@ -12,13 +18,33 @@ if (!$order) {
 
 $orderItems = getOrderItems($pdo, $id);
 
+// Handle status update
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $newStatus = $_POST['order_status'];
-    $stmt = $pdo->prepare("UPDATE orders SET order_status = ?, updated_at = NOW() WHERE id = ?");
-    $stmt->execute([$newStatus, $id]);
-    header("Location: orders.php");
-    exit;
+    // CSRF protection
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== ($_SESSION['csrf_token'] ?? '')) {
+        $error = "Requête invalide.";
+    } else {
+        $newStatus = $_POST['order_status'];
+        $allowedStatuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+        
+        if (!in_array($newStatus, $allowedStatuses)) {
+            $error = "Statut invalide.";
+        } else {
+            try {
+                $stmt = $pdo->prepare("UPDATE orders SET order_status = ?, updated_at = NOW() WHERE id = ?");
+                $stmt->execute([$newStatus, $id]);
+                header("Location: orders.php?updated=1");
+                exit;
+            } catch (PDOException $e) {
+                $error = "Erreur lors de la mise à jour.";
+            }
+        }
+    }
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
+
+// Generate CSRF token
+$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -34,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <aside class="admin-sidebar">
             <div class="admin-sidebar-header">
                 <h3>🛒 CLAP SHOPPING</h3>
-                <p>Bonjour, <?= htmlspecialchars($_SESSION['admin_name']) ?></p>
+                <p>Bonjour, <?= htmlspecialchars($_SESSION['admin_name'] ?? 'Administrateur') ?></p>
             </div>
             <nav class="admin-sidebar-nav">
                 <a href="index.php"><i class="fas fa-tachometer-alt"></i> Tableau de bord</a>
@@ -54,29 +80,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <div class="admin-content">
+                <?php if (isset($error)): ?>
+                    <div class="alert alert-error"><?= htmlspecialchars($error) ?></div>
+                <?php endif; ?>
+
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-bottom:30px;">
                     <!-- Customer Info -->
                     <div class="table-wrapper" style="padding:24px;">
                         <h3 style="margin-bottom:16px; font-size:1rem; color:#444;">Informations du client</h3>
                         <p><strong>Nom :</strong> <?= htmlspecialchars($order['customer_name']) ?></p>
                         <p><strong>Téléphone :</strong> <?= htmlspecialchars($order['customer_phone']) ?></p>
-                        <?php if ($order['customer_email']): ?>
+                        <?php if (!empty($order['customer_email'])): ?>
                             <p><strong>Email :</strong> <?= htmlspecialchars($order['customer_email']) ?></p>
                         <?php endif; ?>
                         <p><strong>Adresse :</strong> <?= nl2br(htmlspecialchars($order['customer_address'])) ?></p>
-                        <p><strong>Paiement :</strong> <?= ucfirst(htmlspecialchars($order['payment_method'])) ?></p>
-                        <p><strong>Date :</strong> <?= date('d/m/Y à H:i', strtotime($order['created_at'])) ?></p>
+                        <p><strong>Paiement :</strong> <?= ucfirst(htmlspecialchars(str_replace('_', ' ', $order['payment_method']))) ?>
+                            <?php if (!empty($order['transaction_ref'])): ?>
+                                <br><small>Réf: <?= htmlspecialchars($order['transaction_ref']) ?></small>
+                            <?php endif; ?>
+                        </p>
+                        <p><strong>Date :</strong> <?= !empty($order['created_at']) ? date('d/m/Y à H:i', strtotime($order['created_at'])) : '—' ?></p>
+                        <?php if (!empty($order['updated_at'])): ?>
+                            <p><strong>MAJ :</strong> <?= date('d/m/Y à H:i', strtotime($order['updated_at'])) ?></p>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Update Status -->
                     <div class="table-wrapper" style="padding:24px;">
                         <h3 style="margin-bottom:16px; font-size:1rem; color:#444;">Modifier le statut</h3>
                         <form method="POST" action="">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                             <div class="form-group">
-                                <label>Statut actuel</label>
-                                <select name="order_status" required>
+                                <label>Nouveau statut</label>
+                                <select name="order_status" required style="width:100%; padding:10px; border:1px solid var(--admin-border); border-radius:6px;">
                                     <option value="pending" <?= $order['order_status'] === 'pending' ? 'selected' : '' ?>>⏳ En attente</option>
                                     <option value="processing" <?= $order['order_status'] === 'processing' ? 'selected' : '' ?>>🔄 En traitement</option>
+                                    <option value="shipped" <?= $order['order_status'] === 'shipped' ? 'selected' : '' ?>>🚚 Expédiée</option>
                                     <option value="delivered" <?= $order['order_status'] === 'delivered' ? 'selected' : '' ?>>✅ Livrée</option>
                                     <option value="cancelled" <?= $order['order_status'] === 'cancelled' ? 'selected' : '' ?>>❌ Annulée</option>
                                 </select>
@@ -107,19 +146,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($orderItems as $item): ?>
-                                    <tr>
-                                        <td><?= htmlspecialchars($item['name'] ?? 'Produit indisponible') ?></td>
-                                        <td><?= number_format((float) $item['price_at_purchase'], 0, ',', ' ') ?> FCFA</td>
-                                        <td><?= (int) $item['quantity'] ?></td>
-                                        <td><?= number_format((float) $item['price_at_purchase'] * (int) $item['quantity'], 0, ',', ' ') ?> FCFA</td>
-                                    </tr>
+                                <tr>
+                                    <td><?= htmlspecialchars($item['product_name'] ?? 'Produit indisponible') ?></td>
+                                    <td><?= number_format((float)$item['price_at_purchase'], 0, ',', ' ') ?> FCFA</td>
+                                    <td><?= (int)$item['quantity'] ?></td>
+                                    <td><?= number_format((float)$item['price_at_purchase'] * (int)$item['quantity'], 0, ',', ' ') ?> FCFA</td>
+                                </tr>
                                 <?php endforeach; ?>
                             <?php endif; ?>
                         </tbody>
                         <tfoot>
                             <tr>
                                 <th colspan="3">Total commande</th>
-                                <th><?= number_format((float) $order['total_amount'], 0, ',', ' ') ?> FCFA</th>
+                                <th><?= number_format((float)$order['total_amount'], 0, ',', ' ') ?> FCFA</th>
                             </tr>
                         </tfoot>
                     </table>

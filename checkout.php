@@ -1,17 +1,19 @@
 <?php
 require_once 'config.php';
 
+// Handle API POST requests
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json');
     
     $data = json_decode(file_get_contents('php://input'), true);
     
-    $orderId = 'ORD-' . strtoupper(uniqid());
+    $orderId = 'ORD-' . strtoupper(uniqid(''));
     $customerName = trim($data['customerName']);
     $customerPhone = trim($data['customerPhone']);
     $customerAddress = trim($data['customerAddress']);
     $customerEmail = trim($data['customerEmail'] ?? '');
     $paymentMethod = $data['paymentMethod'];
+    $transactionRef = trim($data['transactionRef'] ?? '');
     $cart = $data['cart'];
     
     // Validation
@@ -34,8 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->beginTransaction();
         
         // Create order — status: pending payment first
-        $stmt = $pdo->prepare("INSERT INTO orders (id, customer_name, customer_phone, customer_address, customer_email, total_amount, payment_method, order_status) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')");
-        $stmt->execute([$orderId, $customerName, $customerPhone, $customerAddress, $customerEmail, $totalAmount, $paymentMethod]);
+        $stmt = $pdo->prepare("INSERT INTO orders (id, customer_name, customer_phone, customer_address, customer_email, total_amount, payment_method, order_status, transaction_ref) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)");
+        $stmt->execute([$orderId, $customerName, $customerPhone, $customerAddress, $customerEmail, $totalAmount, $paymentMethod, $transactionRef]);
         
         // Insert order items
         foreach ($cart as $item) {
@@ -76,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <ul class="nav-links">
                     <li><a href="index.php">Boutique</a></li>
                     <li><a href="cart.php">Panier</a></li>
+                    <li><a href="order-status.php">Suivre commande</a></li>
                 </ul>
             </nav>
         </div>
@@ -122,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="form-group">
                             <label>Numéro de téléphone *</label>
-                            <input type="tel" id="customer_phone" name="customer_phone" placeholder="Ex: +250785703429" required>
+                            <input type="tel" id="customer_phone" name="customer_phone" placeholder="Ex: +241 06 XX XXX XXX" required>
                         </div>
                         <div class="form-group">
                             <label>Adresse de livraison *</label>
@@ -141,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <!-- STEP 2: PAYMENT -->
                 <div class="form-card" id="form-step-2" style="display:none;">
                     <h2>Mode de paiement</h2>
-                    <p class="payment-note">Le paiement doit être effectué avant validation de votre commande.</p>
+                    <p class="payment-note"><i class="fas fa-info-circle"></i> Le paiement doit être effectué avant validation de votre commande.</p>
                     
                     <form id="paymentForm">
                         <div class="payment-options">
@@ -166,14 +169,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div id="payment-details" style="margin-top:20px; padding:15px; background:#f9f9f9; border-radius:8px; display:none;">
                             <p id="payment-instructions"></p>
                             <div id="transaction-ref" style="margin-top:10px; display:none;">
-                                <label>Référence de la transaction *</label>
-                                <input type="text" id="txn_ref" placeholder="Ex: TXN123456789">
+                                <label for="txn_ref">Référence de la transaction *</label>
+                                <input type="text" id="transaction_ref" placeholder="Ex: TXN123456789" style="width:100%; padding:8px; margin-top:6px; border:1px solid var(--border-color); border-radius:4px;">
                             </div>
                         </div>
 
                         <div style="display:flex; gap:12px; margin-top:24px;">
                             <button type="button" class="btn" style="background:#eee; color:#333;" onclick="goBackToInfo()">← Retour</button>
-                            <button type="button" class="btn btn-primary" onclick="confirmPayment()">
+                            <button type="button" class="btn btn-primary" onclick="confirmPayment(this)">
                                 <i class="fas fa-lock"></i> Payer et confirmer la commande
                             </button>
                         </div>
@@ -191,7 +194,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div style="background:#f8f9fa; padding:20px; border-radius:8px; margin-bottom:20px;">
                         <p><strong>N° de commande :</strong> <span id="final-order-id"></span></p>
                         <p><strong>Total payé :</strong> <span id="final-amount"></span></p>
-                        <p><strong>Un message de confirmation vous a été envoyé.</strong></p>
+                        <p style="margin-top:10px; font-size:14px; color:#666;">Un message WhatsApp vous a été envoyé avec les détails de votre commande.</p>
                     </div>
                     
                     <a href="order-status.php" class="btn btn-primary">Suivre ma commande →</a>
@@ -216,13 +219,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .step-number { width:32px; height:32px; border-radius:50%; background:#ddd; color:#666; display:flex; align-items:center; justify-content:center; font-weight:bold; }
         .step.active .step-number { background:var(--primary); color:white; }
         .payment-options { display:flex; flex-direction:column; gap:12px; }
-        .payment-option { display:flex; align-items:center; gap:12px; padding:16px; border:1px solid #ddd; border-radius:8px; cursor:pointer; transition:0.2s; }
-        .payment-option:hover { border-color:var(--primary); background:#fff5f5; }
+        .payment-option { display:flex; align-items:center; gap:12px; padding:16px; border:1px solid var(--border-color); border-radius:8px; cursor:pointer; transition:0.2s; }
+        .payment-option:hover { border-color:var(--primary); background:var(--primary-light); }
         .payment-option input:checked + span + span { color:var(--primary); font-weight:600; }
         .payment-icon { font-size:24px; }
-        .payment-note { color:#e74c3c; font-size:14px; margin-bottom:20px; }
-        .summary-item { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f0f0f0; }
-        .summary-total { display:flex; justify-content:space-between; font-size:18px; font-weight:bold; padding-top:12px; margin-top:12px; border-top:2px solid #eee; }
+        .payment-note { color:var(--warning); font-size:14px; margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+        .form-group { margin-bottom:20px; }
+        .form-group label { display:block; margin-bottom:8px; font-weight:500; color:var(--text-dark); }
+        .form-group input, .form-group textarea { width:100%; padding:12px; border:1px solid var(--border-color); border-radius:var(--radius-sm); font-size:15px; }
+        .form-group input:focus, .form-group textarea:focus { outline:none; border-color:var(--primary); }
+        
+        @media (max-width: 768px) {
+            .checkout-steps { gap:10px; }
+            .step-text { font-size:12px; }
+            .checkout-grid { grid-template-columns: 1fr; gap:20px; }
+        }
     </style>
 </body>
 </html>

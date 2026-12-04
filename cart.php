@@ -18,6 +18,7 @@
                     <li><a href="cart.php" class="active">
                         <i class="fas fa-shopping-cart"></i> Panier <span id="cart-count">0</span>
                     </a></li>
+                    <li><a href="order-status.php">Suivre commande</a></li>
                 </ul>
             </nav>
         </div>
@@ -26,8 +27,19 @@
     <section class="cart-section">
         <div class="container">
             <h1>Votre Panier</h1>
-            <div id="cart-content"></div>
             
+            <!-- Cart Items / Empty State -->
+            <div id="cart-content">
+                <!-- Dynamically filled by cart.js -->
+                <div class="cart-empty">
+                    <i class="fas fa-shopping-basket"></i>
+                    <h3>Votre panier est vide</h3>
+                    <p>Vous n'avez pas encore ajouté d'articles dans votre panier.</p>
+                    <a href="index.php" class="btn btn-primary">Continuer les achats</a>
+                </div>
+            </div>
+            
+            <!-- Cart Total & Checkout Button -->
             <div class="cart-total-wrapper" id="cart-total" style="display: none;">
                 <div class="cart-total-row">
                     <span>Total</span>
@@ -41,7 +53,7 @@
     <footer style="background:#1c1c1c; color:white; padding:40px 0; text-align:center; margin-top:60px;">
         <div class="container">
             <h3 style="margin-bottom:10px;">CLAP SHOPPING</h3>
-            <p style="color:#999;">© 2026 Tous droits réservés.</p>
+            <p style="color:#999;">© 2026 Tous droits réservés. Livraison partout au Gabon.</p>
         </div>
     </footer>
 

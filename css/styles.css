@@ -553,3 +553,236 @@ input, textarea, select {
   color: var(--primary);
   padding-top: 16px;
 }
+
+/* ==========================================
+   ORDER TRACKING — Search & Display Styles
+   ========================================== */
+
+/* Search Box */
+.search-order {
+  display: flex;
+  gap: 12px;
+  max-width: 600px;
+  margin: 0 auto 40px;
+}
+
+.search-order input {
+  flex: 1;
+  padding: 16px 20px;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  transition: var(--transition);
+}
+
+.search-order input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.1);
+}
+
+@media (max-width: 600px) {
+  .search-order {
+    flex-direction: column;
+  }
+}
+
+/* Order Details Card */
+.order-details-card {
+  background: var(--bg-white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  padding: 40px;
+  box-shadow: var(--shadow-md);
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 40px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.order-id h2 {
+  font-size: 1.4rem;
+  color: var(--secondary);
+  margin-bottom: 6px;
+}
+
+.order-id p {
+  color: var(--text-light);
+  font-size: 14px;
+}
+
+/* Status Badge */
+.status-badge {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-pending {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.status-processing {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.status-shipped {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.status-delivered {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.status-cancelled {
+  background: #fafafa;
+  color: #616161;
+}
+
+/* Status Timeline */
+.status-timeline {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin-bottom: 50px;
+}
+
+.status-timeline::before {
+  content: '';
+  position: absolute;
+  top: 28px;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  background: var(--border-color);
+  z-index: 1;
+}
+
+.timeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  text-align: center;
+  opacity: 0.35;
+  transition: all 0.4s ease;
+}
+
+.timeline-step.active,
+.timeline-step.completed {
+  opacity: 1;
+}
+
+.step-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--bg-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: var(--text-light);
+  margin-bottom: 12px;
+  border: 3px solid var(--border-color);
+  transition: all 0.4s ease;
+}
+
+.timeline-step.completed .step-icon {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+  box-shadow: 0 0 0 6px rgba(39, 174, 96, 0.15);
+}
+
+.timeline-step.active .step-icon {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.4); }
+  70% { box-shadow: 0 0 0 12px rgba(211, 47, 47, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); }
+}
+
+.step-info h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.step-info p {
+  font-size: 12px;
+  color: var(--text-light);
+  max-width: 140px;
+  line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+  .status-timeline {
+    flex-direction: column;
+    gap: 24px;
+  }
+  .status-timeline::before {
+    display: none;
+  }
+  .timeline-step {
+    flex-direction: row;
+    gap: 16px;
+  }
+  .step-info {
+    text-align: left;
+  }
+}
+
+/* Order Items List */
+#orderItemsList {
+  margin: 20px 0;
+}
+
+#orderItemsList .summary-item {
+  padding: 14px 0;
+}
+
+#orderItemsList .summary-item:last-child {
+  border-bottom: none;
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+  padding-top: 20px;
+  margin-top: 10px;
+  border-top: 2px solid var(--border-color);
+}

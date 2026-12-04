@@ -2,12 +2,22 @@
 require_once '../config.php';
 requireLogin();
 
-$totalProducts = $pdo->query("SELECT COUNT(*) FROM products")->fetchColumn();
-$totalOrders = $pdo->query("SELECT COUNT(*) FROM orders")->fetchColumn();
-$pendingOrders = $pdo->query("SELECT COUNT(*) FROM orders WHERE order_status = 'pending'")->fetchColumn();
-$totalRevenue = $pdo->query("SELECT SUM(total_amount) FROM orders")->fetchColumn();
+// Get dashboard stats safely
+try {
+    $totalProducts = $pdo->query("SELECT COUNT(*) FROM products")->fetchColumn();
+    $totalOrders = $pdo->query("SELECT COUNT(*) FROM orders")->fetchColumn();
+    $pendingOrders = $pdo->query("SELECT COUNT(*) FROM orders WHERE order_status = 'pending'")->fetchColumn();
+    $totalRevenue = $pdo->query("SELECT SUM(total_amount) FROM orders")->fetchColumn();
+    $totalRevenue = $totalRevenue ?: 0;
 
-$recentOrders = $pdo->query("SELECT * FROM orders ORDER BY created_at DESC LIMIT 5")->fetchAll();
+    $recentOrders = $pdo->query("SELECT * FROM orders ORDER BY created_at DESC LIMIT 5")->fetchAll();
+} catch (PDOException $e) {
+    $totalProducts = 0;
+    $totalOrders = 0;
+    $pendingOrders = 0;
+    $totalRevenue = 0;
+    $recentOrders = [];
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -24,7 +34,7 @@ $recentOrders = $pdo->query("SELECT * FROM orders ORDER BY created_at DESC LIMIT
         <aside class="admin-sidebar">
             <div class="admin-sidebar-header">
                 <h3>🛒 CLAP SHOPPING</h3>
-                <p>Bonjour, <?= htmlspecialchars($_SESSION['admin_name']) ?></p>
+                <p>Bonjour, <?= isset($_SESSION['admin_name']) ? htmlspecialchars($_SESSION['admin_name']) : 'Administrateur' ?></p>
             </div>
             <nav class="admin-sidebar-nav">
                 <a href="index.php" class="active"><i class="fas fa-tachometer-alt"></i> Tableau de bord</a>
@@ -61,7 +71,7 @@ $recentOrders = $pdo->query("SELECT * FROM orders ORDER BY created_at DESC LIMIT
                     </div>
                     <div class="stat-card">
                         <h3>Chiffre d'affaires</h3>
-                        <div class="value" style="font-size: 1.4rem;"><?= number_format($totalRevenue ?: 0, 0, ',', ' ') ?> FCFA</div>
+                        <div class="value" style="font-size: 1.4rem;"><?= number_format($totalRevenue, 0, ',', ' ') ?> FCFA</div>
                     </div>
                 </div>
 
@@ -88,11 +98,11 @@ $recentOrders = $pdo->query("SELECT * FROM orders ORDER BY created_at DESC LIMIT
                                     <td><?= htmlspecialchars($o['customer_name']) ?></td>
                                     <td><?= number_format($o['total_amount'], 0, ',', ' ') ?> FCFA</td>
                                     <td>
-                                        <span class="badge badge-<?= $o['order_status'] ?>">
+                                        <span class="badge badge-<?= htmlspecialchars($o['order_status']) ?>">
                                             <?= ucfirst(htmlspecialchars($o['order_status'])) ?>
                                         </span>
                                     </td>
-                                    <td><?= date('d/m/Y H:i', strtotime($o['created_at'])) ?></td>
+                                    <td><?= !empty($o['created_at']) ? date('d/m/Y H:i', strtotime($o['created_at'])) : '—' ?></td>
                                 </tr>
                                 <?php endforeach; ?>
                             <?php endif; ?>

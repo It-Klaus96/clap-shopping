@@ -1,16 +1,12 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Nov 25, 2026 at 06:22 PM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
+-- ==========================================
+-- CLAP SHOPPING — FULL DATABASE (FIXED)
+-- ==========================================
+-- Date: 2026-12-01
+-- ==========================================
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
-
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -75,6 +71,7 @@ INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `image`, `status`
 
 --
 -- Table structure for table `orders`
+-- ✅ FIXED: Added defaults for transaction_ref & payment_screenshot
 --
 
 CREATE TABLE `orders` (
@@ -85,8 +82,8 @@ CREATE TABLE `orders` (
   `customer_email` varchar(100) DEFAULT NULL,
   `total_amount` decimal(10,2) NOT NULL,
   `payment_method` varchar(50) NOT NULL,
-  `transaction_ref` varchar(255) NOT NULL,
-  `payment_screenshot` varchar(255) NOT NULL,
+  `transaction_ref` varchar(255) NOT NULL DEFAULT '',
+  `payment_screenshot` varchar(255) NOT NULL DEFAULT '',
   `order_status` varchar(50) NOT NULL DEFAULT 'pending',
   `admin_notes` text DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -254,6 +251,7 @@ ALTER TABLE `order_status_history`
 --
 ALTER TABLE `products`
   ADD CONSTRAINT `products_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
